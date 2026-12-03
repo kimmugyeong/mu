@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FF7597">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Hong Diary — 우리 커플의 러블리 데이트 일기</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💌</text></svg>">
+</head>
+<body class="dual-split-mode">
+
+  <!-- Dreamy Ambient Bokeh Background (Desktop) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <!-- Desktop Controls Bar -->
+  <header class="desktop-controls-bar">
+    <button class="desktop-btn active" id="split-view-toggle" title="단일 모바일 뷰 / 듀얼 뷰 전환">
+      <span>💌</span> 듀얼 뷰 (일기+우리톡)
+    </button>
+    <button class="desktop-btn" id="theme-toggle" title="다크/라이트 테마 전환">
+      🌙
+    </button>
+  </header>
+
+  <!-- Mobile App Shell -->
+  <main class="app-wrapper">
+    <!-- Dynamic Island (Desktop Preview Only) -->
+    <div class="phone-island-bar" aria-hidden="true">
+      <div class="island-notch">
+        <div class="notch-camera"></div>
+        <div class="notch-sensor"></div>
+      </div>
+    </div>
+
+    <!-- Lovely Couple Header -->
+    <header class="app-header">
+      <div class="header-top-row">
+        <div class="couple-brand" id="open-couple-settings-brand" title="커플 정보 및 대표 사진 수정하기">
+          <div class="couple-avatar-ring" id="couple-avatar-ring">
+            <div class="couple-avatar-clip">
+              <img id="couple-avatar-img" src="/img/KakaoTalk_20261203_090921590_03.jpg" alt="우리 커플">
+              <span class="brand-heart-anim" id="couple-avatar-fallback" style="display: none;">💌</span>
+            </div>
+            <span class="avatar-tennis-badge" aria-hidden="true">🎾</span>
+          </div>
+          <div class="couple-title-group">
+            <h1 id="couple-title-display">홍이 ❤️ 짝꿍의 데이트 일기</h1>
+            <p class="couple-motto" id="couple-motto-display">우리의 모든 랠리가 사랑으로 가득하길 🌸🎾</p>
+          </div>
+        </div>
+
+        <div class="header-right-actions">
+          <button class="role-switch-pill" id="role-switch-btn" title="작성자 전환하기">
+            <span id="active-user-label">🐰 홍이</span>
+            <span class="switch-arrow">⇄</span>
+          </button>
+          <button class="icon-circle-btn" id="open-settings-btn" title="커플 설정">⚙️</button>
+        </div>
+      </div>
+
+      <!-- D-Day Hero Ribbon (80% Lovely Rose + 20% Tennis Love-All Accent) -->
+      <div class="dday-banner" id="dday-banner-btn" title="기념일 시작일 설정">
+        <div class="dday-left">
+          <span class="dday-pulse-heart">💗</span>
+          <div class="dday-text-stack">
+            <span class="dday-label">LOVE · ALL <span class="dday-court-tag">🎾 우리 둘의 랠리</span></span>
+            <strong class="dday-count" id="dday-count-text">D+1일</strong>
+          </div>
+        </div>
+        <div class="dday-right">
+          <span class="milestone-chip" id="next-milestone-chip">🎀 100일까지 D-99</span>
+          <span class="dday-total-dates" id="total-diary-count-chip">📸 추억 0개</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Container -->
+    <div class="split-dual-container">
+
+      <!-- Left / Primary Scroll Pane -->
+      <div class="split-left-pane main-content-scroll" id="main-scroll-pane">
+
+        <!-- ===============================================================
+             TAB 1: Date Diary Timeline
+             =============================================================== -->
+        <section class="tab-view-panel active" id="tab-diary">
+          <!-- Search & Sort Toolbar -->
+          <div class="filter-toolbar-row">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="diary-search-input" class="search-input" placeholder="장소, 제목, #해시태그 검색..." autocomplete="off">
+              <button class="clear-btn" id="clear-search-btn" aria-label="검색어 지우기">✕</button>
+            </div>
+            <div class="sort-select-box">
+              <select id="diary-sort-select" class="sort-select" aria-label="정렬">
+                <option value="dateDesc">🌸 최신순</option>
+                <option value="dateAsc">🕰️ 오래된순</option>
+                <option value="likes">💗 하트순</option>
+                <option value="rating">⭐ 설렘순</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="category-pills-bar" id="category-pills-bar">
+            <button class="cat-pill active" data-category="전체"><span>🌸</span> 전체</button>
+            <button class="cat-pill cat-pill-tennis" data-category="테니스"><span>🎾</span> 테니스</button>
+            <button class="cat-pill" data-category="카페"><span>☕</span> 카페</button>
+            <button class="cat-pill" data-category="맛집"><span>🍽️</span> 맛집</button>
+            <button class="cat-pill" data-category="문화/영화"><span>🎬</span> 문화/영화</button>
+            <button class="cat-pill" data-category="여행"><span>✈️</span> 여행</button>
+            <button class="cat-pill" data-category="산책/야경"><span>🌙</span> 산책/야경</button>
+            <button class="cat-pill" data-category="기념일"><span>🎂</span> 기념일</button>
+            <button class="cat-pill" data-category="집데이트"><span>🏠</span> 집데이트</button>
+          </div>
+
+          <!-- Couple Polaroid Best-Cut Strip (Real Tennis Couple Photos) -->
+          <div class="polaroid-strip-section" aria-label="우리 커플 베스트 컷">
+            <div class="polaroid-strip-header">
+              <span class="polaroid-strip-title">📸 우리의 반짝이는 순간들</span>
+              <span class="polaroid-strip-sub">🏆 우승 커플 · 탭해서 크게 보기</span>
+            </div>
+            <div class="polaroid-strip-scroll" id="polaroid-strip-scroll">
+              <button type="button" class="mini-polaroid tilt-left" data-lightbox-src="/img/KakaoTalk_20261203_090921590_03.jpg" data-lightbox-caption="야간 코트 네트 앞, 우리 둘 나란히 브이 ✌️🎾">
+                <div class="mini-polaroid-frame">
+                  <img src="/img/KakaoTalk_20261203_090921590_03.jpg" alt="야간 코트 커플 사진" class="pos-court-couple">
+                </div>
+                <span class="mini-polaroid-cap">네트 앞 브이 ✌️</span>
+              </button>
+
+              <button type="button" class="mini-polaroid tilt-right" data-lightbox-src="/img/KakaoTalk_20261203_090921590_01.jpg" data-lightbox-caption="제37회 오뚜기 & MGN배 오픈 테니스대회 우승!! 🏆🥇">
+                <div class="mini-polaroid-frame">
+                  <img src="/img/KakaoTalk_20261203_090921590_01.jpg" alt="테니스 대회 우승 사진" class="pos-champ-center">
+                </div>
+                <span class="mini-polaroid-cap">대회 우승 🏆</span>
+              </button>
+
+              <button type="button" class="mini-polaroid tilt-left" data-lightbox-src="/img/KakaoTalk_20261203_090921590_02.jpg" data-lightbox-caption="우승 트로피 들고 장난꾸러기 찰칵 😆💗">
+                <div class="mini-polaroid-frame">
+                  <img src="/img/KakaoTalk_20261203_090921590_02.jpg" alt="우승 트로피 장난 포즈" class="pos-champ-center">
+                </div>
+                <span class="mini-polaroid-cap">트로피 찰칵 😆</span>
+              </button>
+
+              <button type="button" class="mini-polaroid tilt-right" data-lightbox-src="/img/KakaoTalk_20261203_090921590_04.jpg" data-lightbox-caption="2025 창원특례시 한마음 테니스대회 함께한 여름밤 🎾✨">
+                <div class="mini-polaroid-frame">
+                  <img src="/img/KakaoTalk_20261203_090921590_04.jpg" alt="2025 창원 테니스 대회" class="pos-changwon">
+                </div>
+                <span class="mini-polaroid-cap">한마음 대회 🎾</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Diary Cards Feed -->
+          <div class="diary-cards-feed" id="diary-card-list">
+            <!-- Dynamically rendered Polaroid/Scrapbook cards -->
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 2: Calendar & Anniversary Milestones
+             =============================================================== -->
+        <section class="tab-view-panel" id="tab-calendar">
+          <div class="calendar-card">
+            <div class="calendar-nav-header">
+              <button class="cal-nav-btn" id="cal-prev-month" aria-label="이전 달">‹</button>
+              <h2 class="cal-month-title" id="cal-month-title">2026년 12월</h2>
+              <button class="cal-nav-btn" id="cal-next-month" aria-label="다음 달">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
+            </div>
+            <div class="calendar-days-grid" id="calendar-days-grid">
+              <!-- Days rendered by app.js -->
+            </div>
+          </div>
+
+          <!-- Selected Date Detail Box -->
+          <div class="selected-day-box" id="selected-day-box">
+            <div class="selected-day-header">
+              <span id="selected-day-label">📅 날짜를 눌러 추억을 확인해요</span>
+              <button class="mini-rose-btn" id="write-for-selected-day-btn">✍️ 이날 일기 쓰기</button>
+            </div>
+            <div class="selected-day-list" id="selected-day-list"></div>
+          </div>
+
+          <!-- Love Stats Bento Grid -->
+          <div class="love-stats-section">
+            <h3 class="section-cute-title">🌷 우리의 데이트 기록 요약</h3>
+            <div class="love-stats-grid">
+              <div class="stat-bento">
+                <span class="stat-bento-icon">💌</span>
+                <strong id="stat-total-dates">0회</strong>
+                <small>남긴 데이트</small>
+              </div>
+              <div class="stat-bento">
+                <span class="stat-bento-icon">💗</span>
+                <strong id="stat-total-hearts">0개</strong>
+                <small>주고받은 하트</small>
+              </div>
+              <div class="stat-bento">
+                <span class="stat-bento-icon">🎀</span>
+                <strong id="stat-fav-category">-</strong>
+                <small>최애 데이트</small>
+              </div>
+              <div class="stat-bento">
+                <span class="stat-bento-icon">✨</span>
+                <strong id="stat-avg-rating">5.0</strong>
+                <small>평균 설렘점수</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anniversary Milestones -->
+          <div class="milestones-section">
+            <h3 class="section-cute-title">🎂 다가오는 기념일 캘린더</h3>
+            <div class="milestones-list" id="milestones-list">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 3: Couple Date Wishlist (Bucket List)
+             =============================================================== -->
+        <section class="tab-view-panel" id="tab-wish">
+          <div class="wish-hero-card">
+            <div class="wish-hero-top">
+              <div>
+                <h2>🎀 우리 둘만의 데이트 버킷리스트</h2>
+                <p>함께 꼭 해보고 싶은 로맨틱한 순간들</p>
+              </div>
+              <span class="wish-progress-badge" id="wish-progress-badge">0%</span>
+            </div>
+            <div class="wish-progress-track">
+              <div class="wish-progress-fill" id="wish-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Quick Add Wish Form -->
+          <form class="wish-add-card" id="add-wish-form">
+            <div class="wish-add-row">
+              <input type="text" id="wish-title-input" class="form-input" placeholder="예: 첫눈 오는 날 남산타워 가기 ❄️" required maxlength="100">
+              <button type="submit" class="wish-submit-btn">추가 💌</button>
+            </div>
+            <div class="wish-add-subrow">
+              <select id="wish-category-select" class="wish-cat-select">
+                <option value="테니스">🎾 테니스</option>
+                <option value="여행" selected>✈️ 여행</option>
+                <option value="카페">☕ 카페</option>
+                <option value="맛집">🍽️ 맛집</option>
+                <option value="문화/영화">🎬 문화/영화</option>
+                <option value="산책/야경">🌙 산책/야경</option>
+                <option value="기념일">🎂 기념일</option>
+                <option value="집데이트">🏠 집데이트</option>
+              </select>
+              <input type="text" id="wish-memo-input" class="form-input wish-memo-input" placeholder="작은 메모 (선택)" maxlength="120">
+            </div>
+          </form>
+
+          <!-- Wish Filter Pills -->
+          <div class="wish-filter-bar">
+            <button class="wish-filter-btn active" data-wish-filter="all">전체</button>
+            <button class="wish-filter-btn" data-wish-filter="todo">하고 싶어요 💌</button>
+            <button class="wish-filter-btn" data-wish-filter="done">완료했어요 🎉</button>
+          </div>
+
+          <div class="wish-list-container" id="wish-list-container">
+            <!-- Dynamically rendered wishes -->
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             TAB 4: Couple Secret Chat (Mobile Single View)
+             =============================================================== -->
+        <section class="tab-view-panel chat-panel-container" id="tab-chat">
+          <div class="chat-top-bar">
+            <div class="chat-user-info">
+              <span class="chat-user-label">비밀 럽톡 💌</span>
+              <span class="chat-my-nick" id="chat-user-nickname">🐰 홍이</span>
+            </div>
+            <div class="online-users-badge">
+              <span class="online-dot"></span>
+              <span id="online-users-count">우리 둘 연결됨</span>
+            </div>
+          </div>
+
+          <div class="chat-messages-container" id="chat-messages-list"></div>
+
+          <!-- Sweet Quick Phrases -->
+          <div class="chat-quick-phrases">
+            <button class="quick-phrase-btn" data-phrase="오늘도 사랑해 💕">오늘도 사랑해 💕</button>
+            <button class="quick-phrase-btn" data-phrase="오늘 테니스 칠까? 🎾">테니스 칠까? 🎾</button>
+            <button class="quick-phrase-btn" data-phrase="지금 보고 싶어 🥺">보고 싶어 🥺</button>
+            <button class="quick-phrase-btn" data-phrase="이번 주말에 뭐 할까? ✨">주말 데이트? ✨</button>
+            <button class="quick-phrase-btn" data-phrase="맛있는 거 먹으러 가자 🍰">맛집 가자 🍰</button>
+          </div>
+
+          <div class="chat-quick-emojis">
+            <button class="quick-emoji-btn" data-emoji="❤️">❤️</button>
+            <button class="quick-emoji-btn" data-emoji="🥰">🥰</button>
+            <button class="quick-emoji-btn" data-emoji="🎾">🎾</button>
+            <button class="quick-emoji-btn" data-emoji="😘">😘</button>
+            <button class="quick-emoji-btn" data-emoji="🥺">🥺</button>
+            <button class="quick-emoji-btn" data-emoji="🌸">🌸</button>
+            <button class="quick-emoji-btn" data-emoji="🍰">🍰</button>
+            <button class="quick-emoji-btn" data-emoji="🫶">🫶</button>
+          </div>
+
+          <div class="chat-input-bar">
+            <input type="text" id="chat-input" class="chat-input-field" placeholder="달달한 메시지를 보내보세요..." maxlength="200" autocomplete="off">
+            <button id="chat-send-btn" class="chat-send-btn" aria-label="전송">💌</button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Desktop Split Right Pane: Couple Secret Chat -->
+      <aside class="split-right-pane chat-panel-container" id="desktop-split-chat">
+        <div class="chat-top-bar">
+          <div class="chat-user-info">
+            <span class="chat-user-label">우리만의 비밀톡 💌</span>
+            <span class="chat-my-nick" id="split-chat-user-nickname">🐰 홍이</span>
+          </div>
+          <div class="online-users-badge">
+            <span class="online-dot"></span>
+            <span id="split-online-users-count">우리 둘 연결됨</span>
+          </div>
+        </div>
+
+        <div class="chat-messages-container" id="split-chat-messages-list"></div>
+
+        <div class="chat-quick-phrases">
+          <button class="quick-phrase-btn-split" data-phrase="오늘도 사랑해 💕">오늘도 사랑해 💕</button>
+          <button class="quick-phrase-btn-split" data-phrase="오늘 테니스 칠까? 🎾">테니스 칠까? 🎾</button>
+          <button class="quick-phrase-btn-split" data-phrase="지금 보고 싶어 🥺">보고 싶어 🥺</button>
+        </div>
+
+        <div class="chat-quick-emojis">
+          <button class="quick-emoji-btn-split" data-emoji="❤️">❤️</button>
+          <button class="quick-emoji-btn-split" data-emoji="🥰">🥰</button>
+          <button class="quick-emoji-btn-split" data-emoji="🎾">🎾</button>
+          <button class="quick-emoji-btn-split" data-emoji="😘">😘</button>
+          <button class="quick-emoji-btn-split" data-emoji="🌸">🌸</button>
+          <button class="quick-emoji-btn-split" data-emoji="🍰">🍰</button>
+          <button class="quick-emoji-btn-split" data-emoji="🫶">🫶</button>
+        </div>
+
+        <div class="chat-input-bar">
+          <input type="text" id="split-chat-input" class="chat-input-field" placeholder="달달한 한마디를 남겨요..." maxlength="200" autocomplete="off">
+          <button id="split-chat-send-btn" class="chat-send-btn" aria-label="전송">💌</button>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Bottom Navigation Bar (Mobile Native Feel) -->
+    <nav class="bottom-nav-bar">
+      <button class="nav-tab-btn active" data-tab="diary">
+        <span class="tab-icon">💌</span>
+        <span class="tab-label">일기장</span>
+      </button>
+
+      <button class="nav-tab-btn" data-tab="calendar">
+        <span class="tab-icon">📅</span>
+        <span class="tab-label">캘린더</span>
+      </button>
+
+      <!-- Floating Center Write Button -->
+      <button class="nav-tab-btn add-btn-special" data-tab="add" title="새 데이트 일기 쓰기">
+        <span class="tab-icon">＋</span>
+      </button>
+
+      <button class="nav-tab-btn" data-tab="wish">
+        <span class="tab-icon">🎀</span>
+        <span class="tab-label">위시</span>
+      </button>
+
+      <button class="nav-tab-btn" data-tab="chat">
+        <span class="tab-icon">💬</span>
+        <span class="tab-label">우리톡</span>
+        <span class="badge-unread" id="chat-nav-badge">0</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: Write / Edit Date Diary Bottom Sheet
+       ========================================================================= -->
+  <div class="modal-backdrop" id="diary-form-modal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="diary-modal-title">🌸 오늘의 데이트 기록하기</h2>
+        <button class="close-sheet-btn" id="close-diary-form-btn" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="diary-form">
+        <input type="hidden" id="diary-edit-id" value="">
+
+        <!-- Photo Upload / Polaroid Preview -->
+        <div class="form-group">
+          <label class="form-label">추억 사진 (선택)</label>
+          <div class="photo-upload-area" id="photo-upload-area">
+            <input type="file" id="diary-photo-input" accept="image/*" hidden>
+            <div class="photo-placeholder" id="photo-placeholder">
+              <span class="photo-cam-icon">📷</span>
+              <span>터치해서 데이트 사진 올리기</span>
+              <small>사진이 없으면 예쁜 파스텔 폴라로이드 커버가 적용돼요 ✨</small>
+            </div>
+            <div class="photo-preview-wrap" id="photo-preview-wrap" style="display: none;">
+              <img id="diary-photo-preview" src="" alt="미리보기">
+              <button type="button" class="remove-photo-btn" id="remove-photo-btn">✕ 사진 빼기</button>
+            </div>
+          </div>
+          <!-- Cover Theme Selector (when no photo) -->
+          <div class="cover-theme-picker" id="cover-theme-picker">
+            <span class="cover-picker-label">커버 감성:</span>
+            <button type="button" class="theme-dot active" data-theme="rose-blossom" title="로즈 블라썸"></button>
+            <button type="button" class="theme-dot" data-theme="court-mint" title="파스텔 테니스 코트 🎾"></button>
+            <button type="button" class="theme-dot" data-theme="sunset-peach" title="선셋 피치"></button>
+            <button type="button" class="theme-dot" data-theme="lavender-dream" title="라벤더 드림"></button>
+            <button type="button" class="theme-dot" data-theme="cotton-candy" title="솜사탕 핑크"></button>
+            <button type="button" class="theme-dot" data-theme="berry-milk" title="딸기 우유"></button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="diary-date-input">데이트 날짜 *</label>
+            <input type="date" id="diary-date-input" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="diary-place-input">어디서 만났나요?</label>
+            <input type="text" id="diary-place-input" class="form-input" placeholder="예: 성수동 서울숲" maxlength="60">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="diary-title-input">데이트 제목 *</label>
+          <input type="text" id="diary-title-input" class="form-input" placeholder="예: 손 꼭 잡고 걸었던 봄날의 산책 🌸" required maxlength="80">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">데이트 테마</label>
+          <div class="category-radio-grid">
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="테니스"><div class="cat-radio-tile tile-tennis"><span>🎾</span><span>테니스</span></div></label>
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="카페" checked><div class="cat-radio-tile"><span>☕</span><span>카페</span></div></label>
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="맛집"><div class="cat-radio-tile"><span>🍽️</span><span>맛집</span></div></label>
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="문화/영화"><div class="cat-radio-tile"><span>🎬</span><span>문화</span></div></label>
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="여행"><div class="cat-radio-tile"><span>✈️</span><span>여행</span></div></label>
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="산책/야경"><div class="cat-radio-tile"><span>🌙</span><span>야경</span></div></label>
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="기념일"><div class="cat-radio-tile"><span>🎂</span><span>기념일</span></div></label>
+            <label class="cat-radio-label"><input type="radio" name="diary-category" value="집데이트"><div class="cat-radio-tile"><span>🏠</span><span>집데이트</span></div></label>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="diary-weather-select">그날의 날씨</label>
+            <select id="diary-weather-select" class="form-input">
+              <option value="☀️ 맑음">☀️ 맑음</option>
+              <option value="🌤️ 살랑바람">🌤️ 살랑바람</option>
+              <option value="☁️ 흐림">☁️ 흐림</option>
+              <option value="🌧️ 비">🌧️ 비</option>
+              <option value="❄️ 눈">❄️ 눈</option>
+              <option value="🌙 밤">🌙 반짝이는 밤</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="diary-mood-select">오늘의 기분</label>
+            <select id="diary-mood-select" class="form-input">
+              <option value="🥰 설렘">🥰 설렘 가득</option>
+              <option value="😆 빵터짐">😆 웃음 폭발</option>
+              <option value="😌 힐링">😌 포근 힐링</option>
+              <option value="🥺 감동">🥺 몽글 감동</option>
+              <option value="🤤 배부름">🤤 행복 배부름</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">오늘의 설렘 지수</label>
+          <div class="heart-rating-picker" id="heart-rating-picker">
+            <button type="button" class="heart-rate-btn active" data-rate="1">💗</button>
+            <button type="button" class="heart-rate-btn active" data-rate="2">💗</button>
+            <button type="button" class="heart-rate-btn active" data-rate="3">💗</button>
+            <button type="button" class="heart-rate-btn active" data-rate="4">💗</button>
+            <button type="button" class="heart-rate-btn active" data-rate="5">💗</button>
+            <span class="rating-label-text" id="rating-label-text">5.0 완벽해요!</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="diary-content-input">오늘의 데이트 이야기</label>
+          <textarea id="diary-content-input" class="form-textarea" placeholder="함께 웃고 설렜던 순간을 마음껏 적어보세요 💕" maxlength="1500"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="diary-tags-input">해시태그 (쉼표로 구분)</label>
+          <input type="text" id="diary-tags-input" class="form-input" placeholder="예: 성수카페, 인생샷, 또가고싶다" maxlength="100">
+        </div>
+
+        <button type="submit" class="sheet-submit-btn" id="diary-submit-btn">💌 소중한 추억 저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: Full Scrapbook Diary Detail & Partner Comments Sheet
+       ========================================================================= -->
+  <div class="modal-backdrop" id="diary-detail-modal">
+    <div class="modal-sheet detail-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <span class="detail-date-pill" id="detail-date-pill">2026.11.28</span>
+        <div class="detail-header-actions">
+          <button class="detail-action-icon" id="detail-edit-btn" title="일기 수정">✏️</button>
+          <button class="detail-action-icon danger" id="detail-delete-btn" title="일기 삭제">🗑️</button>
+          <button class="close-sheet-btn" id="close-detail-modal-btn" aria-label="닫기">✕</button>
+        </div>
+      </div>
+
+      <div id="detail-body-content">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Sweet Comments Section -->
+      <div class="detail-comments-section">
+        <h3 class="comments-heading">💬 서로 남긴 달달한 한마디</h3>
+        <div class="comments-list" id="detail-comments-list"></div>
+        <form class="comment-input-form" id="detail-comment-form">
+          <input type="text" id="detail-comment-input" class="form-input" placeholder="이 날의 추억에 답글을 남겨보세요 💕" maxlength="200" autocomplete="off">
+          <button type="submit" class="comment-send-btn">등록</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: Couple Profile & D-Day Settings Sheet
+       ========================================================================= -->
+  <div class="modal-backdrop" id="couple-settings-modal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>💑 우리 커플 프로필 설정</h2>
+        <button class="close-sheet-btn" id="close-settings-modal-btn" aria-label="닫기">✕</button>
+      </div>
+
+      <form id="couple-settings-form">
+        <div class="form-group">
+          <label class="form-label">우리 커플 대표 사진 (상단 프로필에 표시돼요 📸)</label>
+          <div class="couple-photo-setting-row">
+            <div class="couple-photo-thumb" id="setting-couple-photo-thumb">
+              <img id="setting-couple-photo-img" src="" alt="커플 대표 사진" style="display: none;">
+              <span id="setting-couple-photo-empty">💑</span>
+            </div>
+            <div class="couple-photo-setting-actions">
+              <input type="file" id="setting-couple-photo-input" accept="image/*" hidden>
+              <button type="button" class="mini-rose-btn" id="pick-couple-photo-btn">📷 사진 고르기</button>
+              <button type="button" class="mini-ghost-btn" id="clear-couple-photo-btn">기본으로</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="setting-couple-title">다이어리 이름</label>
+          <input type="text" id="setting-couple-title" class="form-input" placeholder="예: 홍이 ❤️ 짝꿍의 데이트 일기" required maxlength="50">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="setting-start-date">우리가 처음 만난 날 (D+1 기준일)</label>
+          <input type="date" id="setting-start-date" class="form-input" required>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">내 이모지 & 애칭</label>
+            <div class="emoji-name-pair">
+              <input type="text" id="setting-p1-emoji" class="form-input emoji-mini-input" value="🐰" maxlength="4">
+              <input type="text" id="setting-p1-name" class="form-input" value="홍이" required maxlength="15">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">짝꿍 이모지 & 애칭</label>
+            <div class="emoji-name-pair">
+              <input type="text" id="setting-p2-emoji" class="form-input emoji-mini-input" value="🐻" maxlength="4">
+              <input type="text" id="setting-p2-name" class="form-input" value="자기" required maxlength="15">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="setting-motto">우리의 한 줄 다짐</label>
+          <input type="text" id="setting-motto" class="form-input" placeholder="우리의 모든 계절이 사랑으로 가득하길 🌸" maxlength="80">
+        </div>
+
+        <button type="submit" class="sheet-submit-btn">💗 커플 정보 저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: Couple Photo Polaroid Lightbox
+       ========================================================================= -->
+  <div class="modal-backdrop lightbox-backdrop" id="photo-lightbox-modal">
+    <div class="lightbox-card">
+      <button class="lightbox-close-btn" id="close-lightbox-btn" aria-label="닫기">✕</button>
+      <div class="lightbox-img-frame">
+        <img id="lightbox-img" src="" alt="커플 추억 사진">
+      </div>
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="lovely-toast" id="lovely-toast"></div>
+
+  <script src="/js/hearts.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

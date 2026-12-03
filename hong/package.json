@@ -1,0 +1,25 @@
+{
+  "name": "hong",
+  "version": "1.0.0",
+  "description": "홍이의 러블리 커플 데이트 일기 모바일웹",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "couple",
+    "date-diary",
+    "mobile-web",
+    "hong"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "ws": "^8.23.0"
+  }
+}
