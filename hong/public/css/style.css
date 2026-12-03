@@ -240,7 +240,8 @@ img {
     display: none;
   }
 
-  body.dual-split-mode .split-right-pane {
+  body.dual-split-mode .split-right-pane,
+  body.dual-split-mode .split-right-pane.chat-panel-container {
     display: flex;
     flex-direction: column;
     width: 370px;
@@ -267,6 +268,7 @@ img {
   overflow-y: auto;
   overflow-x: hidden;
   scroll-behavior: smooth;
+  min-width: 0;
 }
 
 .split-left-pane::-webkit-scrollbar,
@@ -282,8 +284,16 @@ img {
   border-radius: 10px;
 }
 
-.split-right-pane {
+.split-right-pane,
+.split-right-pane.chat-panel-container {
   display: none;
+}
+
+@media (max-width: 959px) {
+  .split-right-pane,
+  .split-right-pane.chat-panel-container {
+    display: none !important;
+  }
 }
 
 /* ==========================================================================
@@ -568,12 +578,15 @@ img {
 
 .tab-view-panel.active {
   display: block;
+  flex-shrink: 0;
 }
 
 .tab-view-panel.chat-panel-container.active {
   display: flex;
   flex-direction: column;
+  flex: 1;
   height: 100%;
+  min-height: 0;
   padding: 0;
 }
 
@@ -1624,10 +1637,20 @@ body.dark-theme .polaroid-strip-section {
    TAB 4 & SPLIT PANE: Couple Secret Chat
    ========================================================================== */
 .chat-panel-container {
-  display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+}
+
+.tab-view-panel.chat-panel-container {
+  display: none;
+}
+
+.tab-view-panel.chat-panel-container.active {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
 }
 
 .chat-top-bar {
